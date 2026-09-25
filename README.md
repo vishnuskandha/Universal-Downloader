@@ -1,4 +1,8 @@
+<div align="center">
+
 # Universal Downloader
+
+</div>
 
 
 <!-- README polish: repository metadata badges -->
