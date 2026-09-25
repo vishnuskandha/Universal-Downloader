@@ -1,5 +1,15 @@
 # Universal Downloader
 
+
+<!-- README polish: repository metadata badges -->
+<p>
+  <a href="https://github.com/vishnuskandha/Universal-Downloader"><img alt="GitHub stars" src="https://img.shields.io/github/stars/vishnuskandha/Universal-Downloader?style=for-the-badge&logo=github&label=Stars"></a>
+  <a href="https://github.com/vishnuskandha/Universal-Downloader/fork"><img alt="GitHub forks" src="https://img.shields.io/github/forks/vishnuskandha/Universal-Downloader?style=for-the-badge&logo=github&label=Forks"></a>
+  <a href="https://github.com/vishnuskandha/Universal-Downloader/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/vishnuskandha/Universal-Downloader?style=for-the-badge&logo=github&label=Issues"></a>
+  <a href="https://github.com/vishnuskandha/Universal-Downloader/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/vishnuskandha/Universal-Downloader?style=for-the-badge&logo=git&label=Updated"></a>
+</p>
+<!-- End README polish -->
+
 [![CI](https://github.com/vishnuskandha/Universal-Downloader/actions/workflows/ci.yml/badge.svg)](https://github.com/vishnuskandha/Universal-Downloader/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
