@@ -269,10 +269,16 @@ export default function FaultyTerminal({
         const ctn = containerRef.current;
         if (!ctn) return;
 
-        const renderer = new Renderer({ dpr });
+        let renderer;
+        try {
+            renderer = new Renderer({ dpr });
+        } catch {
+            return; // No WebGL: keep the plain background instead of crashing the whole app.
+        }
+        const gl = renderer.gl;
+        if (!gl) return;
         rendererRef.current = renderer;
         timeOffsetRef.current = Math.random() * 100;
-        const gl = renderer.gl;
         gl.clearColor(0, 0, 0, 1);
 
         const geometry = new Triangle(gl);
