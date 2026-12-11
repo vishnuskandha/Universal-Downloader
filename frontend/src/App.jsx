@@ -9,6 +9,8 @@ import FaultyTerminal from './components/FaultyTerminal';
 import SpotlightCard from './components/SpotlightCard';
 import BatchMode from './components/BatchMode';
 import ProfileCard from './components/ProfileCard';
+import ServerWakeBanner from './components/ServerWakeBanner';
+import useServerWake from './useServerWake';
 
 function cn(...inputs) {
   return twMerge(clsx(inputs));
@@ -23,6 +25,7 @@ function App() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [mode, setMode] = useState('single'); // 'single' | 'batch'
+  const server = useServerWake();
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
@@ -182,6 +185,8 @@ function App() {
           </button>
         </motion.div>
 
+        <ServerWakeBanner status={server.status} elapsed={server.elapsed} onRetry={server.retry} />
+
         {/* Conditional Content */}
         <div className="w-full flex flex-col items-center space-y-8" style={{ display: mode === 'batch' ? 'none' : undefined }}>
           {/* Input Card */}
@@ -214,10 +219,10 @@ function App() {
                   )}
                 </div>
                 <motion.button
-                  whileHover={!url || isAnalyzing || isDownloading ? {} : { scale: 1.02 }}
-                  whileTap={!url || isAnalyzing || isDownloading ? {} : { scale: 0.98 }}
+                  whileHover={!url || !server.ready || isAnalyzing || isDownloading ? {} : { scale: 1.02 }}
+                  whileTap={!url || !server.ready || isAnalyzing || isDownloading ? {} : { scale: 0.98 }}
                   type="submit"
-                  disabled={!url || isAnalyzing || isDownloading}
+                  disabled={!url || !server.ready || isAnalyzing || isDownloading}
                   className="glass-btn h-14 px-8 bg-brand-500 text-dark-900 font-bold overflow-hidden relative tracking-wide disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(74,222,128,0.3)] hover:shadow-[0_0_30px_rgba(74,222,128,0.6)] border border-brand-400"
                 >
                   {/* Shine effect on hover implicitly via Framer, but let's add a CSS shine */}
@@ -470,7 +475,7 @@ function App() {
 
         {/* Batch Mode */}
         <div className="w-full" style={{ display: mode === 'single' ? 'none' : undefined }}>
-          <BatchMode />
+          <BatchMode serverReady={server.ready} />
         </div>
 
       </motion.div>

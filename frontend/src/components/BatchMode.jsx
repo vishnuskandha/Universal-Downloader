@@ -7,7 +7,7 @@ import SpotlightCard from './SpotlightCard';
 let nextId = 0;
 const MAX_CONCURRENT = 3;
 
-export default function BatchMode() {
+export default function BatchMode({ serverReady = true }) {
     const [textInput, setTextInput] = useState('');
     const [queue, setQueue] = useState([]);
 
@@ -130,7 +130,7 @@ export default function BatchMode() {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={handleStartBatch}
-                            disabled={!textInput.trim()}
+                            disabled={!textInput.trim() || !serverReady}
                             className="glass-btn h-12 px-8 bg-brand-500 text-dark-900 font-bold tracking-wide disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 shadow-[0_0_20px_rgba(74,222,128,0.3)] hover:shadow-[0_0_30px_rgba(74,222,128,0.6)] border border-brand-400"
                         >
                             <Download className="w-5 h-5" />

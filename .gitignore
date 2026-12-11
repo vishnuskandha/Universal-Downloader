@@ -43,3 +43,8 @@ backend/ffmpeg-master-latest-win64-gpl/
 backend/test*.py
 backend/*.webm
 backend/*.mp4
+
+# Secrets: never commit cookies or proxy credentials
+cookies.txt
+*cookies*.txt
+backend/cookies*

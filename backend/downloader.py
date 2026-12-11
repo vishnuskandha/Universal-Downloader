@@ -6,6 +6,9 @@ import shutil
 import threading
 import time
 import traceback
+import base64
+import binascii
+import tempfile
 
 # ─── FFmpeg Detection ─────────────────────────────────────────────────
 
@@ -35,6 +38,48 @@ _DL_SEM = threading.Semaphore(2)
 _NO_CHECK_CERT = os.getenv("YTDLP_NO_CHECK_CERTIFICATE", "").strip().lower() in ("1", "true", "yes")
 
 
+# ─── Anti-block settings (all optional, read from the environment) ─────
+# Cookies, proxy credentials and the like are secrets: they are never
+# committed. See README "Production secrets".
+
+def _resolve_cookie_file() -> str | None:
+    """Return a Netscape cookies.txt path for yt-dlp, or None.
+
+    YTDLP_COOKIES_FILE: path to a cookies file (e.g. a Render secret file
+    mounted at /etc/secrets/cookies.txt).
+    YTDLP_COOKIES_BASE64 (or legacy YT_COOKIES_BASE64): the same file,
+    base64-encoded, for hosts that only offer env vars.
+    """
+    path = os.getenv("YTDLP_COOKIES_FILE", "").strip()
+    if path and os.path.isfile(path):
+        # yt-dlp rewrites the cookie jar on exit, and secret mounts are
+        # read-only, so work from a private copy.
+        tmp = os.path.join(tempfile.gettempdir(), "ytdlp_cookies.txt")
+        shutil.copyfile(path, tmp)
+        os.chmod(tmp, 0o600)
+        return tmp
+    encoded = (os.getenv("YTDLP_COOKIES_BASE64") or os.getenv("YT_COOKIES_BASE64") or "").strip()
+    if encoded:
+        try:
+            data = base64.b64decode(encoded)
+        except (binascii.Error, ValueError):
+            print("[downloader] WARNING: YTDLP_COOKIES_BASE64 is not valid base64; ignoring it.")
+            return None
+        tmp = os.path.join(tempfile.gettempdir(), "ytdlp_cookies.txt")
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        os.chmod(tmp, 0o600)
+        return tmp
+    return None
+
+
+COOKIE_FILE = _resolve_cookie_file()
+PROXY_URL = os.getenv("PROXY_URL", "").strip() or None
+PLAYER_CLIENTS = [c.strip() for c in os.getenv("YTDLP_PLAYER_CLIENTS", "default,mweb").split(",") if c.strip()]
+
+print(f"[downloader] yt-dlp {yt_dlp.version.__version__}; cookies: {'on' if COOKIE_FILE else 'off'}; proxy: {'on' if PROXY_URL else 'off'}")
+
+
 def _base_opts() -> dict:
     """Return a fresh copy of base yt-dlp options (never mutate the global)."""
     opts = {
@@ -45,9 +90,17 @@ def _base_opts() -> dict:
         'extract_flat': False,
         'noplaylist': True,
         'socket_timeout': 30,
-        'retries': 3,           # yt-dlp internal HTTP retries
-        'fragment_retries': 5,  # retry individual DASH/HLS fragments
+        'retries': 5,            # yt-dlp internal HTTP retries
+        'fragment_retries': 10,  # retry individual DASH/HLS fragments
+        'extractor_retries': 3,  # retry flaky extractor/API calls
     }
+    if COOKIE_FILE:
+        opts['cookiefile'] = COOKIE_FILE
+    if PROXY_URL:
+        opts['proxy'] = PROXY_URL
+    if PLAYER_CLIENTS:
+        # Try several YouTube player clients; others are ignored by non-YouTube extractors.
+        opts['extractor_args'] = {'youtube': {'player_client': PLAYER_CLIENTS}}
     if FFMPEG_LOCATION:
         opts['ffmpeg_location'] = FFMPEG_LOCATION
     return opts

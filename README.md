@@ -151,6 +151,21 @@ Returns the binary file (MP4/MP3) with a `Content-Disposition` header.
   (needed on networks with custom MITM proxies), set
   `YTDLP_NO_CHECK_CERTIFICATE=1`.
 
+## Production secrets (optional)
+
+The backend reads these from the environment. None of them are required, and none should ever be committed: `.gitignore` already excludes `cookies*.txt`.
+
+| Variable | Purpose |
+|---|---|
+| `YTDLP_COOKIES_FILE` | Path to a Netscape `cookies.txt` (for example a Render secret file at `/etc/secrets/cookies.txt`). Helps when YouTube blocks datacenter IPs. Use a throwaway account, never your personal one. |
+| `YTDLP_COOKIES_BASE64` | The same cookies file, base64-encoded, for hosts that only support env vars. |
+| `PROXY_URL` | Outgoing proxy for yt-dlp, e.g. `socks5://host:port`. |
+| `YTDLP_PLAYER_CLIENTS` | YouTube player clients to try, comma-separated (default `default,mweb`). |
+| `YTDLP_AUTO_UPDATE` | `1` (default) upgrades yt-dlp at container start; `0` keeps the build-time version. |
+| `FRONTEND_URL` | Comma-separated origins allowed by CORS. |
+
+On free hosting the server sleeps when idle. The frontend polls `GET /api/health` and shows a wake-up countdown until it answers.
+
 ## Project Structure
 
 ```

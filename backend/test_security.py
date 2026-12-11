@@ -21,7 +21,7 @@ class CorsPolicyTests(unittest.TestCase):
         cors = next(m for m in app.user_middleware if m.cls.__name__ == "CORSMiddleware")
         self.assertNotIn("*", cors.kwargs["allow_origins"])
         self.assertEqual(cors.kwargs["allow_origins"], ALLOWED_ORIGINS)
-        self.assertEqual(cors.kwargs["allow_methods"], ["POST"])
+        self.assertEqual(cors.kwargs["allow_methods"], ["GET", "POST"])
         self.assertEqual(cors.kwargs["allow_headers"], ["Content-Type"])
 
 
