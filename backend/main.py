@@ -29,7 +29,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["POST"],
+    allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
     expose_headers=["Content-Disposition"],
 )
@@ -151,6 +151,11 @@ MIME_MAP = {
     "m4a": "audio/mp4",
     "ogg": "audio/ogg",
 }
+
+@app.get("/api/health")
+async def api_health():
+    """Cheap endpoint the frontend polls while a sleeping free-tier server wakes up."""
+    return {"status": "ok"}
 
 @app.post("/api/analyze")
 async def api_analyze(req: AnalyzeRequest, request: Request):

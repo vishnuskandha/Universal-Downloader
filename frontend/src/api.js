@@ -55,3 +55,9 @@ export const downloadVideo = async (url, formatId, title = '') => {
         throw err;
     }
 };
+
+// Lightweight probe used while a sleeping free-tier server wakes up.
+export const checkHealth = async (timeoutMs = 8000) => {
+    const response = await apiClient.get('/api/health', { timeout: timeoutMs });
+    return response.data?.status === 'ok';
+};
