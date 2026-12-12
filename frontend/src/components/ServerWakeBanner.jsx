@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { EXPECTED_WAKE_SECONDS } from '../useServerWake';
 
@@ -10,7 +10,7 @@ export default function ServerWakeBanner({ status, elapsed, onRetry }) {
   return (
     <AnimatePresence>
       {show && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
@@ -48,7 +48,7 @@ export default function ServerWakeBanner({ status, elapsed, onRetry }) {
               </button>
             </div>
           )}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -186,3 +186,53 @@
   border-color: rgba(74, 222, 128, 0.4);
   box-shadow: 0 0 20px rgba(74, 222, 128, 0.08), inset 0 0 20px rgba(74, 222, 128, 0.05);
 }
+.credit-pill {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Phones, tablets and touch screens ───
+   There is no animated background here, so frosted-glass blur has nothing to
+   blur but still costs a full repaint of every layer on scroll. Use solid
+   translucent panels instead. */
+@media (max-width: 1023px), (hover: none) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body {
+    background-attachment: scroll;
+  }
+
+  .glass-card {
+    background: rgba(15, 23, 42, 0.82);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-input {
+    background: rgba(2, 6, 23, 0.6);
+  }
+
+  .glass-format-item {
+    background: rgba(30, 41, 59, 0.6);
+  }
+
+  .credit-pill {
+    background: rgba(15, 23, 42, 0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
