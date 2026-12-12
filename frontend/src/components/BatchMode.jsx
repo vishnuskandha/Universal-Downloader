@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Download, Loader2, CheckCircle2, AlertCircle, X, Layers } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { analyzeUrl, downloadVideo } from '../api';
 import SpotlightCard from './SpotlightCard';
 
@@ -126,7 +126,7 @@ export default function BatchMode({ serverReady = true }) {
                         className="glass-input w-full p-4 text-white placeholder-slate-500 focus:outline-none resize-none text-sm leading-relaxed"
                     />
                     <div className="flex items-center gap-3">
-                        <motion.button
+                        <m.button
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={handleStartBatch}
@@ -135,7 +135,7 @@ export default function BatchMode({ serverReady = true }) {
                         >
                             <Download className="w-5 h-5" />
                             <span>Download All</span>
-                        </motion.button>
+                        </m.button>
                         <span className={`text-xs transition-colors ${urlCount > 0 ? 'text-brand-400 font-semibold' : 'text-slate-500'}`}>
                             {urlCount} URL{urlCount !== 1 ? 's' : ''} detected
                         </span>
@@ -145,7 +145,7 @@ export default function BatchMode({ serverReady = true }) {
 
             <AnimatePresence>
                 {queue.length > 0 && (
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
@@ -169,7 +169,7 @@ export default function BatchMode({ serverReady = true }) {
 
                                 {/* Overall progress */}
                                 <div className="relative w-full h-1.5 overflow-hidden" style={{ borderRadius: '99px', background: 'rgba(15,23,42,0.6)' }}>
-                                    <motion.div
+                                    <m.div
                                         className="absolute inset-y-0 left-0"
                                         style={{
                                             borderRadius: '99px',
@@ -184,7 +184,7 @@ export default function BatchMode({ serverReady = true }) {
                                 <div className="space-y-2 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
                                     <AnimatePresence>
                                         {queue.map((item, index) => (
-                                            <motion.div
+                                            <m.div
                                                 key={item.id}
                                                 initial={{ opacity: 0, x: -20 }}
                                                 animate={{ opacity: 1, x: 0 }}
@@ -213,7 +213,7 @@ export default function BatchMode({ serverReady = true }) {
                                                 )}
                                                 {(item.status === 'analyzing' || item.status === 'downloading') && (
                                                     <div className="shrink-0 w-16 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.6)' }}>
-                                                        <motion.div
+                                                        <m.div
                                                             className="h-full rounded-full"
                                                             style={{ background: 'linear-gradient(90deg,#22c55e,#A7EF9E)', width: '50%' }}
                                                             animate={{ x: ['0%', '100%', '0%'] }}
@@ -221,13 +221,13 @@ export default function BatchMode({ serverReady = true }) {
                                                         />
                                                     </div>
                                                 )}
-                                            </motion.div>
+                                            </m.div>
                                         ))}
                                     </AnimatePresence>
                                 </div>
                             </div>
                         </SpotlightCard>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </div>

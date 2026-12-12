@@ -1,5 +1,5 @@
 import { Renderer, Program, Mesh, Color, Triangle } from 'ogl';
-import { useEffect, useRef, useMemo, useCallback } from 'react';
+import { memo, useEffect, useRef, useMemo, useCallback } from 'react';
 import './FaultyTerminal.css';
 
 const vertexShader = `
@@ -219,7 +219,10 @@ function hexToRgb(hex) {
     return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
 }
 
-export default function FaultyTerminal({
+// Frame budget for the background: 30 fps looks the same behind the UI and halves GPU work.
+const FRAME_INTERVAL_MS = 1000 / 30;
+
+function FaultyTerminal({
     scale = 1,
     gridMul = [2, 1],
     digitSize = 1.5,
@@ -235,7 +238,7 @@ export default function FaultyTerminal({
     tint = '#ffffff',
     mouseReact = true,
     mouseStrength = 0.2,
-    dpr = Math.min(window.devicePixelRatio || 1, 2),
+    dpr = 1,
     pageLoadAnimation = true,
     brightness = 1,
     className = '',
@@ -253,6 +256,8 @@ export default function FaultyTerminal({
     const timeOffsetRef = useRef(0);
 
     const tintVec = useMemo(() => hexToRgb(tint), [tint]);
+    // Compare the grid by value so a new array literal from the parent does not rebuild the WebGL context.
+    const [gridX, gridY] = gridMul;
 
     const ditherValue = useMemo(() => (typeof dither === 'boolean' ? (dither ? 1 : 0) : dither), [dither]);
 
@@ -293,7 +298,7 @@ export default function FaultyTerminal({
                 },
                 uScale: { value: scale },
 
-                uGridMul: { value: new Float32Array(gridMul) },
+                uGridMul: { value: new Float32Array([gridX, gridY]) },
                 uDigitSize: { value: digitSize },
                 uScanlineIntensity: { value: scanlineIntensity },
                 uGlitchAmount: { value: glitchAmount },
@@ -331,8 +336,11 @@ export default function FaultyTerminal({
         resizeObserver.observe(ctn);
         resize();
 
+        let lastFrame = 0;
         const update = t => {
             rafRef.current = requestAnimationFrame(update);
+            if (document.hidden || t - lastFrame < FRAME_INTERVAL_MS) return;
+            lastFrame = t;
 
             if (pageLoadAnimation && loadAnimationStartRef.current === 0) {
                 loadAnimationStartRef.current = t;
@@ -386,7 +394,8 @@ export default function FaultyTerminal({
         pause,
         timeScale,
         scale,
-        gridMul,
+        gridX,
+        gridY,
         digitSize,
         scanlineIntensity,
         glitchAmount,
@@ -405,3 +414,5 @@ export default function FaultyTerminal({
 
     return <div ref={containerRef} className={`faulty-terminal-container ${className}`} style={style} {...rest} />;
 }
+
+export default memo(FaultyTerminal);
